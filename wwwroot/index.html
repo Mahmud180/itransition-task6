@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A movie store showcase generated from a seed.">
+  <title>Movie Showcase</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="/">
+        <span class="brand-name">Movie Showcase</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="toolbar-wrap">
+    <div class="toolbar-inner">
+      <form class="toolbar" id="toolbar" autocomplete="off" novalidate>
+        <div class="field field-locale">
+          <label for="locale" data-i18n="language">Language</label>
+          <select id="locale" name="locale"></select>
+        </div>
+
+        <div class="field field-seed">
+          <label for="seed" data-i18n="seed">Seed</label>
+          <div class="seed-row">
+            <input id="seed" name="seed" type="text" inputmode="numeric" spellcheck="false" maxlength="18" value="197346285019283" aria-describedby="toolbar-error">
+            <button id="random-seed" class="icon-btn" type="button" aria-label="Random seed" title="Random seed">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
+                <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor"/>
+                <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                <circle cx="8.5" cy="15.5" r="1.5" fill="currentColor"/>
+                <circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field field-number">
+          <label for="likes" data-i18n="likesPerMovie">Likes per movie</label>
+          <input id="likes" name="likes" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="4.5" aria-describedby="toolbar-error">
+        </div>
+
+        <div class="field field-number">
+          <label for="reviews" data-i18n="reviewsPerMovie">Reviews per movie</label>
+          <input id="reviews" name="reviews" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="3.5" aria-describedby="toolbar-error">
+        </div>
+
+        <div class="field field-view">
+          <span class="field-label" data-i18n="view">View</span>
+          <div class="segmented" role="group" aria-label="View">
+            <button id="view-table" class="seg is-active" type="button" aria-pressed="true" data-i18n="tableView">Table View</button>
+            <button id="view-gallery" class="seg" type="button" aria-pressed="false" data-i18n="galleryView">Gallery View</button>
+          </div>
+        </div>
+      </form>
+      <div id="toolbar-error" class="toolbar-error" role="alert" hidden></div>
+    </div>
+  </div>
+
+  <main class="page">
+    <section class="intro">
+      <h1 id="heading" data-i18n="heading">Now Showing</h1>
+      <p id="subheading" data-i18n="subheading">Every movie, poster and trailer here is generated from the toolbar above.</p>
+    </section>
+
+    <section id="table-view" class="view" aria-live="off">
+      <div class="table-panel" id="table-panel">
+        <div class="table-scroll">
+          <table class="movie-table" id="movie-table">
+            <thead>
+              <tr>
+                <th class="col-index" scope="col" data-i18n="colIndex">#</th>
+                <th class="col-title" scope="col" data-i18n="colTitle">Title</th>
+                <th class="col-actors" scope="col" data-i18n="colActors">Actors</th>
+                <th class="col-year" scope="col" data-i18n="colYear">Year</th>
+                <th class="col-genre" scope="col" data-i18n="colGenre">Genre</th>
+                <th class="col-toggle" scope="col"><span class="sr-only">Details</span></th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <div class="table-state" id="table-state">
+          <div class="spinner" aria-hidden="true"></div>
+          <span data-i18n="loading">Loading movies…</span>
+        </div>
+      </div>
+      <nav class="pagination" id="pagination" aria-label="Pagination">
+        <button id="prev-page" class="page-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="previous">Previous</span>
+        </button>
+        <span class="page-label" id="page-label">Page 1</span>
+        <button id="next-page" class="page-btn" type="button">
+          <span data-i18n="next">Next</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </nav>
+    </section>
+
+    <section id="gallery-view" class="view" hidden>
+      <div class="gallery-grid" id="gallery-grid"></div>
+      <div class="gallery-sentinel" id="gallery-sentinel" aria-hidden="true"></div>
+      <div class="gallery-status" id="gallery-status" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <span data-i18n="loading">Loading movies…</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footer">All data is generated on the server. The same seed and language always give the same movies.</p>
+  </footer>
+
+  <div class="modal" id="trailer-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <div class="modal-titles">
+          <span class="modal-meta" id="modal-meta"></span>
+          <h2 class="modal-title" id="modal-title"></h2>
+        </div>
+        <button class="modal-close" id="modal-close" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="stage modal-stage">
+        <div class="trailer-layer" id="modal-player" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/gsap.min.js"></script>
+  <script src="lib/tone.min.js"></script>
+  <script src="lib/scrollmonitor.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
