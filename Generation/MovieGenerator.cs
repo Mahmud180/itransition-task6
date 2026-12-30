@@ -140,7 +140,14 @@ public sealed class MovieGenerator
     {
         var pool = _clips.Clips.Where(c => c.Moods.Contains(mood)).ToList();
         if (pool.Count < 3) pool = _clips.Clips.ToList();
+        // Skip the near-black clips when there are enough brighter ones, so every scene has visible footage.
+        var lit = pool.Where(c => c.Luma >= 30).ToList();
+        if (lit.Count >= 3) pool = lit;
         var picked = rng.PickDistinct(pool, 3);
+        // The brightest of the three carries the title card, which gets the darker grade.
+        var titleClip = picked.OrderByDescending(c => c.Luma).First();
+        picked.Remove(titleClip);
+        picked.Add(titleClip);
 
         int s1 = 1800 + rng.NextInt(500);
         int s2 = 1700 + rng.NextInt(500);
@@ -221,16 +228,16 @@ public sealed class MovieGenerator
     {
         string tint = rng.Pick(Tints);
         return new GradeDto(
-            Brightness: Math.Round(dark ? rng.NextRange(0.62, 0.84) : rng.NextRange(0.88, 1.08), 3),
+            Brightness: Math.Round(dark ? rng.NextRange(0.68, 0.86) : rng.NextRange(0.88, 1.08), 3),
             Contrast: Math.Round(rng.NextRange(1.02, 1.26), 3),
-            Saturation: Math.Round(dark ? rng.NextRange(0.55, 0.92) : rng.NextRange(0.82, 1.2), 3),
+            Saturation: Math.Round(dark ? rng.NextRange(0.62, 0.95) : rng.NextRange(0.82, 1.2), 3),
             Hue: rng.NextInt(-16, 17),
             Sepia: Math.Round(rng.Chance(0.22) ? rng.NextRange(0.1, 0.3) : 0, 3),
             Tint: tint,
             TintAlpha: Math.Round(rng.NextRange(0.08, 0.22), 3),
-            Vignette: Math.Round(dark ? rng.NextRange(0.45, 0.75) : rng.NextRange(0.22, 0.48), 3),
+            Vignette: Math.Round(dark ? rng.NextRange(0.42, 0.68) : rng.NextRange(0.22, 0.48), 3),
             Grain: Math.Round(rng.NextRange(0.06, 0.18), 3),
-            Darken: Math.Round(dark ? rng.NextRange(0.3, 0.5) : rng.NextRange(0, 0.08), 3),
+            Darken: Math.Round(dark ? rng.NextRange(0.24, 0.42) : rng.NextRange(0, 0.08), 3),
             Letterbox: true);
     }
 

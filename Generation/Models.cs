@@ -47,6 +47,7 @@ public sealed class ClipInfo
     public string Id { get; set; } = "";
     public string File { get; set; } = "";
     public int DurationMs { get; set; }
+    public double Luma { get; set; }
     public List<string> Moods { get; set; } = new();
     public string Title { get; set; } = "";
     public string Source { get; set; } = "";
